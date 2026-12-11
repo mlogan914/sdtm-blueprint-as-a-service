@@ -6,3 +6,7 @@ prep_mappings:
   ARM:
     input_column: raw_arm
     action: passthrough
+
+  ARMNRS:
+    input_column: armnrs
+    action: passthrough

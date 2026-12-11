@@ -4,16 +4,27 @@
 -- Step 1: Pre-Merge Input Data
 -- ============================================
 -- Injected from: /home/mlogan/projects/baas/odm-2-0/studies/VEXIN-03/overrides/custom/dm/prep/prep_input.sql
-WITH
+WITH randomized_arm AS (
+    SELECT subject, armcd, raw_arm
+    FROM {{ ref('raw_ds') }}
+    WHERE dsdecod = 'RANDOMIZED'
+),
 
 dm_input AS (
     SELECT
-         dm.*
-        ,ds.armcd
-        ,ds.raw_arm
-    FROM {{ ref('raw_dm') }} dm LEFT JOIN 
-         {{ ref('raw_ds') }} ds
-    ON dm.subject = ds.subject
+        dm.*,
+        arm.armcd,
+        arm.raw_arm,
+        CASE
+            WHEN arm.armcd IS NULL AND EXISTS (
+                SELECT 1
+                FROM {{ ref('raw_ds') }} ds
+                WHERE ds.subject = dm.subject
+                  AND ds.dsdecod = 'SCREEN FAILURE'
+            ) THEN 'SCREEN FAILURE'
+        END AS armnrs
+    FROM {{ ref('raw_dm') }} dm
+    LEFT JOIN randomized_arm arm ON dm.subject = arm.subject
 )
 
 -- ============================================
@@ -88,7 +99,7 @@ SELECT
     ,dm_input.raw_arm AS ARM
     ,NULL AS ACTARMCD  -- TODO: Derived variable ACTARMCD needs a derivation
     ,NULL AS ACTARM  -- TODO: Derived variable ACTARM needs a derivation
-    ,NULL AS ARMNRS  -- TODO: Derived variable ARMNRS needs a derivation
+    ,dm_input.armnrs AS ARMNRS
     ,NULL AS ACTARMUD  -- TODO: Derived variable ACTARMUD needs a derivation
     ,dm_input.country AS COUNTRY
     -- Injected custom: derive_dmdtc.sql
