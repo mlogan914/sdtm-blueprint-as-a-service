@@ -2,7 +2,9 @@
 
 > ⚠️ **Project Status:** This repository is under active development. Expect ongoing refactoring, feature additions, and changes until the first stable release.
 
-Metadata‑driven scaffolding and reproducible pipelines for SDTM domain production, powered by ODM‑XML to standard JSON, dbt, and injection overrides.
+**BaaS is an experimental framework for turning clinical study metadata into reproducible SDTM transformations.** It takes the structure of a study’s case report forms from CDISC ODM 2.0, compares it with the SDTM Implementation Guide, and generates a dbt SQL model that a clinical data programmer can inspect, complete, and rerun.
+
+The goal is to make SDTM programming easier to repeat across studies while keeping study-specific decisions visible. The ODM-to-SDTM mapping CSV shows which fields map directly, which need derivations, and where gaps remain. Study-specific overrides supply logic the metadata alone cannot express. The bundled VEXIN-03 study demonstrates this workflow for the Demographics (DM) domain using DuckDB.
 
 ## Tools & Technologies Used:
 <div align="center">
