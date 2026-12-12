@@ -4,6 +4,10 @@ BaaS turns clinical study metadata into inspectable dbt SQL scaffolds for the St
 
 BaaS is under active development. The bundled VEXIN-03 study demonstrates the workflow for Demographics (DM).
 
+## Copyright and collaboration
+
+Copyright © 2025–2026 Melanie Logan. All rights reserved. This repository is public for review and discussion. For permission to reuse the code or documentation, including in commercial products, or to propose a collaboration, contact [Melanie Logan](https://github.com/mlogan914). See the [usage terms](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+
 ## Quick start
 
 The VEXIN-03 demo uses Python 3.10 and the pinned dependencies in `odm-2-0/requirements.txt`.
