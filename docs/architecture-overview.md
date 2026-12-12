@@ -1,6 +1,12 @@
-# From study metadata to an SDTM domain model
+# From an ODM study definition to an SDTM domain model
 
-The shared adapter proposes mappings and generates SQL. Each study supplies the collected fields, rules for preparing records, and derivations. The mapping CSV connects these two parts and gives reviewers a place to examine proposed targets before generating a model.
+The CDISC Operational Data Model (ODM) gives the collection system and the transformation workflow a shared description of the study. BaaS reuses that description alongside the SDTMIG target definitions. The [project rationale](../README.md#why-odm) illustrates how a single ODM item can identify both a raw column and a candidate SDTM target.
+
+## What the adapter reads
+
+The adapter converts ODM 2.0 XML to an internal JSON representation. The matcher uses the item identifier to infer a domain and variable, the item name to locate a source column, and selected aliases to classify mappings. These conventions depend on how the study was built. Check the [identifier assumptions](matching_logic.md#when-the-identifier-convention-works) before applying the matcher to a new export.
+
+The mapping CSV lets reviewers compare the proposed targets with the source items. A codelist in ODM can help a reviewer assess whether values need recoding. The demo does not automatically reconcile every source codelist with SDTM terminology.
 
 ## What changes across domains
 
