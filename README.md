@@ -2,11 +2,27 @@
 
 BaaS turns clinical study metadata into inspectable dbt SQL scaffolds for the Study Data Tabulation Model (SDTM). It compares a study’s case report form metadata from CDISC ODM 2.0 with the SDTM Implementation Guide (SDTMIG). Clinical data programmers can review the resulting mapping CSV and supply study-specific SQL for joins and derivations.
 
-BaaS is under active development. The bundled VEXIN-03 study demonstrates the workflow for Demographics (DM).
+## Project vision
 
-## Copyright and collaboration
+Melanie Logan created BaaS to explore a practical question. When a study already describes its source fields and SDTM defines the target variables, how much mapping and programming work can clinical teams avoid repeating?
 
-Copyright © 2025–2026 Melanie Logan. All rights reserved. This repository is public for review and discussion. For permission to reuse the code or documentation, including in commercial products, or to propose a collaboration, contact [Melanie Logan](https://github.com/mlogan914). See the [usage terms](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+The VEXIN-03 example shows where automation helps and where clinical judgment matters. The framework can generate a direct assignment for `SEX`, while a programmer supplies the study-specific logic for `RACE`. Reviewers can inspect both the mapping and the resulting SQL.
+
+## Project status
+
+| Capability | Status |
+| --- | --- |
+| ODM XML ingestion and SDTMIG JSON normalization | Implemented |
+| Metadata matching and mapping classification | Implemented |
+| SQL scaffolding and study-specific overrides | Implemented |
+| dbt execution in DuckDB | Demonstrated for Demographics (DM) in VEXIN-03 |
+| Multi-domain generation and broader conformance checks | Planned |
+
+The demo tests subject identifiers. Some variables, including `RFSTDTC` and `AGE`, remain null pending exposure and derivation work. See the [project roadmap](docs/roadmap.md) and [CI/CD roadmap](docs/ci_cd_roadmap.md).
+
+### Regulatory disclaimer
+
+BaaS is an experimental reference implementation for research and evaluation. It has not been validated for GxP production use or regulatory submission. Review and test generated outputs and validate the workflow for its intended use before relying on it in a regulated environment. References to CDISC standards do not imply affiliation, endorsement, or certification.
 
 ## Quick start
 
@@ -117,8 +133,16 @@ flowchart LR
 - [VEXIN-03 study](odm-2-0/studies/VEXIN-03/) contains the sample inputs, configuration, SQL overrides, and dbt project.
 - [Architecture overview](docs/architecture-overview.md), [matching logic](docs/matching_logic.md), and [scaffold generation](docs/scaffold_generation_logic.md) explain the design in more detail.
 
-## Current scope and roadmap
+## Author and maintainer
 
-The VEXIN-03 demo generates and builds DM in DuckDB. Its dbt tests check subject identifiers. Some variables, including `RFSTDTC` and `AGE`, remain null pending exposure and derivation work.
+[Melanie Logan](https://github.com/mlogan914) is the creator and principal developer of BaaS. Technical questions and research proposals are welcome. See [how to propose a collaboration](COLLABORATION.md) before starting joint development.
 
-Planned work includes domain filtering for multi-domain generation, supplemental and nonstandard variable outputs, broader SDTM conformance checks, and additional warehouse targets, and CLI packaging. See the [project roadmap](docs/roadmap.md) for the full milestone checklist and the [CI/CD roadmap](docs/ci_cd_roadmap.md) for integration and release plans.
+## Citation and attribution
+
+If BaaS informs a publication, presentation, or technical design, please cite the project and include the commit or release you used. Citation metadata is available in [CITATION.cff](CITATION.cff).
+
+> Logan, M. (2025–present). [*SDTM Blueprint-as-a-Service (BaaS)*](https://github.com/mlogan914/sdtm-blueprint-as-a-service). GitHub.
+
+## Copyright and reuse
+
+Copyright © 2025–2026 Melanie Logan. All rights reserved. This repository is public for review and discussion. Contact [Melanie Logan](https://github.com/mlogan914) for permission to reuse the code or documentation, including in commercial products. See the [usage terms](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).

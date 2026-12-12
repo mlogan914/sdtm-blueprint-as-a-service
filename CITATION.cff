@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If this project informs your work, please cite it and include the commit or release you used."
+type: software
+title: "SDTM Blueprint-as-a-Service (BaaS)"
+authors:
+  - family-names: Logan
+    given-names: Melanie
+    website: "https://github.com/mlogan914"
+repository-code: "https://github.com/mlogan914/sdtm-blueprint-as-a-service"
