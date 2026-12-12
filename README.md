@@ -1,20 +1,34 @@
 # SDTM Blueprint-as-a-Service (BaaS)
 
-BaaS explores how clinical programming teams can reuse study metadata to generate reviewable SQL for the Study Data Tabulation Model (SDTM). The goal is to reduce repeated mapping and programming work **across studies and SDTM domains** while keeping clinical decisions in the hands of the study team.
-
-**Current scope.** The VEXIN-03 example builds one target domain, Demographics (DM). It demonstrates the workflow from metadata to a working database view. Multi-domain generation and comprehensive conformance checks are [planned](docs/roadmap.md).
+BaaS uses the **CDISC Operational Data Model (ODM)** as a blueprint for generating SQL for the Study Data Tabulation Model (SDTM). The goal is to reuse decisions already made during study design so clinical programmers spend less time rebuilding mappings and transformation code across studies and domains.
 
 ## Project vision
 
-Study teams already describe the fields they collect. The SDTM Implementation Guide (SDTMIG) describes the variables they need to produce. How much of the work between those two descriptions can teams reuse?
+When an electronic data capture system exports a study definition in ODM, it can describe forms, fields, permitted values and the relationships between them. Why ask programmers to reconstruct that information in a spreadsheet before they can use it?
 
-BaaS uses the metadata to propose mappings and write the repetitive parts of a dbt SQL model. Programmers review the proposals, supply study-specific joins and derivations, and inspect the generated SQL. For example, the same workflow could help a team build a subject-level domain and an event-level domain. Each would still need its own rules for what counts as one record and how to check it.
+BaaS puts the ODM study definition to work. It pairs ODM items with target definitions from the SDTM Implementation Guide (SDTMIG), proposes mappings and generates the repetitive parts of a dbt SQL model. Programmers review those mappings and supply the clinical rules for joins and derivations.
+
+### Why ODM?
+
+Consider one field from the [VEXIN-03 study definition](odm-2-0/studies/VEXIN-03/inputs/odm/VEXIN-03/odm.xml).
+
+```xml
+<ItemDef OID="IT.DM.SUBJID" Name="SUBJECT" DataType="text" Length="200" />
+```
+
+The raw column is called `SUBJECT`. The study team has already encoded its intended destination, `DM.SUBJID`, in the item identifier. BaaS checks that target against the SDTMIG reference and generates `dm_input.subject AS SUBJID`. The programmer can trace that assignment back to the study definition.
+
+**The naming convention is a study design choice.** ODM gives teams a standard way to carry identifiers. It does not require identifiers to encode SDTM targets. The [matcher](docs/matching_logic.md) depends on that distinction, especially when a vendor assigns opaque identifiers.
+
+Melanie Logan explains the motivation in [*We Had the Blueprint the Whole Time: Why Clinical Data Hasn’t Automated (Yet)*](https://mlogan914.github.io/why-clinical-data-hasnt-automated-yet/).
+
+**Current scope.** The VEXIN-03 example builds one target domain, Demographics (DM). It demonstrates the workflow from metadata to a working database view. Multi-domain generation and comprehensive conformance checks are [planned](docs/roadmap.md).
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    ODM["Study metadata (ODM XML)"] --> Match["Normalize and match"]
+    ODM["ODM 2.0 study definition"] --> Match["Normalize and match"]
     IG["SDTMIG JSON"] --> Match
     Match --> CSV["Candidate mappings"]
     CSV --> Generate["Generate SQL"]

@@ -1,6 +1,8 @@
 # Design principles
 
-BaaS explores how study teams can reuse clinical metadata while keeping transformation decisions open to review.
+## Reuse decisions captured in ODM
+
+Start with the study definition exported from the collection system. Ask which decisions a programmer can recover from the [ODM items](../README.md#why-odm) and which require clinical judgment. For example, a governed identifier can suggest a target variable, while an item name alone cannot tell a programmer how to combine multiple responses.
 
 ## Make the source of each decision visible
 
