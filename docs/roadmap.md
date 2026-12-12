@@ -4,7 +4,7 @@ BaaS aims to reduce repetitive SDTM programming while keeping mapping decisions 
 
 ## Demonstrated in VEXIN-03
 
-The [sample study](../README.md#quick-start) takes ODM metadata through mapping and SQL generation to a Demographics (DM) view in DuckDB. Programmers can review the mapping and supply study-specific logic. The example still leaves some variables, including `AGE` and `RFSTDTC`, unpopulated.
+The [sample study](../README.md#quick-start) takes ODM metadata through mapping and SQL generation to a Demographics (DM) view in DuckDB. Programmers can review the mapping and supply study-specific logic. The example shows how the generator preserves target columns as placeholders until the programmer supplies the required standard or custom SQL.
 
 ## Expanding beyond DM
 

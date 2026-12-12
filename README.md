@@ -37,7 +37,9 @@ See the [architecture](docs/architecture-overview.md) and [design principles](do
 
 VEXIN-03 uses demographics and disposition records to build **one DM view**. A direct assignment supplies `SEX`, a custom derivation combines race checkboxes, and a join supplies planned treatment arms. The disposition records are inputs. The example does not generate a Disposition (DS) domain.
 
-Some fields, including `AGE` and `RFSTDTC`, remain null. The dbt tests check that subject identifiers are present and unique. See [known limitations](docs/limitations.md) and [CI coverage](docs/ci_cd_roadmap.md) before interpreting a passing build.
+When a field requires a derivation, the programmer can supply reusable standard SQL or custom SQL for the study. In VEXIN-03, the generator writes `NULL` placeholders for `AGE` and `RFSTDTC` because it has no executable derivation for either field. See [how to supply a derivation](docs/scaffold_generation_logic.md#changing-a-derivation).
+
+The dbt tests check that subject identifiers are present and unique. See [known limitations](docs/limitations.md) and [CI coverage](docs/ci_cd_roadmap.md) before interpreting a passing build.
 
 ### Regulatory disclaimer
 

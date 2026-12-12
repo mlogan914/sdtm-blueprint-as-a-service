@@ -33,4 +33,11 @@ Paths below are relative to the study directory.
 
 Use lowercase variable names in filenames. Inspect [derive_race.sql](../odm-2-0/studies/VEXIN-03/overrides/custom/dm/derive_race.sql) for an example. Update the appropriate configuration and fragment, regenerate, and review the model diff before building.
 
+### Why AGE and RFSTDTC are null in VEXIN-03
+
+- **AGE** is listed in [standard_derivations.yml](../odm-2-0/studies/VEXIN-03/config/standard_derivations.yml). The study includes [derive_age.txt](../odm-2-0/studies/VEXIN-03/overrides/standard/derive_age.txt), but the generator looks for `derive_age.sql`. The example expression also depends on RFSTDTC.
+- **RFSTDTC** has no direct source match or configured derivation. Choose the reference date according to the study requirements, then configure a standard or custom derivation and supply the corresponding SQL fragment.
+
+Regenerate and rebuild the model after supplying the logic. Check the resulting values against the study rules, including cases where a required input is missing.
+
 Check the resulting columns against the intended domain. The [current limitations](limitations.md) explain why supplemental fields and unresolved placeholders can appear in DM. Compare the [sample output](sample-output.md) after rebuilding.
