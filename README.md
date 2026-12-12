@@ -129,6 +129,9 @@ flowchart LR
 
 ## Where to look
 
+- [Design principles](docs/design-principles.md) explain which decisions stay with the study team.
+- [Known limitations](docs/limitations.md) cover mapping assumptions, incomplete derivations and domain selection.
+- [Study build guide](odm-2-0/studies/VEXIN-03/dbt/README.md) and [sample output](docs/sample-output.md) show how to check the results.
 - [Shared platform](odm-2-0/adapters/odm_json/) contains the metadata extractors, matcher, and SQL generator.
 - [VEXIN-03 study](odm-2-0/studies/VEXIN-03/) contains the sample inputs, configuration, SQL overrides, and dbt project.
 - [Architecture overview](docs/architecture-overview.md), [matching logic](docs/matching_logic.md), and [scaffold generation](docs/scaffold_generation_logic.md) explain the design in more detail.

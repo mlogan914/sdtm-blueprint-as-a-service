@@ -1,0 +1,19 @@
+# Design principles
+
+BaaS explores how study teams can reuse clinical metadata while keeping transformation decisions open to review.
+
+## Make the source of each decision visible
+
+Keep the source column, proposed target and reason for matching together. A reviewer should be able to trace a direct field such as `SEX` through the [mapping CSV](matching_logic.md) and find the corresponding expression in the model.
+
+## Separate shared behavior from study decisions
+
+A generator can reuse the same rules for choosing a SQL expression across studies. The study team determines how to interpret a specific form. For example, [VEXIN-03](sample-output.md) uses study SQL to combine race checkboxes into a single result.
+
+## Review the gaps
+
+A model can build successfully with an empty `AGE` column. Review placeholders, check terminology and compare expected results with actual records. The [limitations](limitations.md) describe what the automated tests leave to the reviewer.
+
+## Make changes reproducible
+
+Keep source metadata, configuration and SQL fragments under version control. Regenerate the model after a change and inspect the differences. The [architecture overview](architecture-overview.md) shows which inputs affect each step.
