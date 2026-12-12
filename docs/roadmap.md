@@ -6,6 +6,12 @@ BaaS aims to reduce repetitive SDTM programming while keeping mapping decisions 
 
 The [sample study](../README.md#quick-start) takes ODM metadata through mapping and SQL generation to a Demographics (DM) view in DuckDB. Programmers can review the mapping and supply study-specific logic. The example still leaves some variables, including `AGE` and `RFSTDTC`, unpopulated.
 
+## Expanding beyond DM
+
+The first goal is to generate each requested domain independently, even when the mapping file contains several domains. Each output should contain only its own variables. The next step is to verify that a single run can build more than one model with the right record structure and tests for each.
+
+For example, a repeated measurement can produce several rows for one subject. A test that checks only for unique subjects would be inappropriate there.
+
 ## Planned work
 
 | Area | Goal |

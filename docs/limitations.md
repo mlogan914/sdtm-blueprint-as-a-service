@@ -10,7 +10,7 @@ The [quick start](../README.md#quick-start) builds a Demographics view for a sam
 
 ## Before interpreting the output
 
-- **Domain selection.** The generator takes the first domain in the CSV and considers variables across domains. Even with a requested domain, the [DM model](../odm-2-0/studies/VEXIN-03/dbt/models/sdtm/dm.sql) includes a null QVAL from a SUPPDM candidate. Dedicated supplemental output is incomplete.
+- **Domain selection.** The [run script](../odm-2-0/bin/run_baas.sh) requests DM only. Changing the domain list or passing `--domain` alone cannot isolate a target. The generator takes the first domain in the CSV and considers variables across domains. Even with a requested domain, the [DM model](../odm-2-0/studies/VEXIN-03/dbt/models/sdtm/dm.sql) includes a null QVAL from a SUPPDM candidate. Dedicated supplemental output is incomplete.
 - **Exclusions.** Check output columns manually. The generator does not independently enforce the Not_Submitted flag.
 - **Missing logic.** AGE and RFSTDTC remain null. Inspect the generated SQL for placeholders and missing fragments, including columns without TODO comments.
 - **Join cardinality.** Multiple randomized disposition records for a subject could multiply rows. Check counts and the USUBJID test results after changing the seeds.

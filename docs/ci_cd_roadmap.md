@@ -11,7 +11,7 @@ The [GitHub Actions workflow](../.github/workflows/ci.yml) runs two sets of chec
 | Code and project validation | Python passes lint and compilation checks, shell scripts pass syntax checks, and dbt can parse and compile the project. |
 | Study integration | dbt loads sample data, runs the models and tests, and produces a DM view with at least one row in DuckDB. |
 
-A passing run confirms that the sample build works. It does not establish that every SDTM variable is complete or that the output is ready for submission.
+CI builds the checked-in SQL. It does not regenerate the mapping CSV or SQL from ODM metadata. A passing run confirms that the sample model builds and passes its configured checks. It does not establish that every SDTM variable is complete or that the output is ready for submission.
 
 ## Next priorities
 

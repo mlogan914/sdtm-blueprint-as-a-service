@@ -1,24 +1,43 @@
 # SDTM Blueprint-as-a-Service (BaaS)
 
-BaaS turns clinical study metadata into inspectable dbt SQL scaffolds for the Study Data Tabulation Model (SDTM). It compares a study’s case report form metadata from CDISC ODM 2.0 with the SDTM Implementation Guide (SDTMIG). Clinical data programmers can review the resulting mapping CSV and supply study-specific SQL for joins and derivations.
+BaaS explores how clinical programming teams can reuse study metadata to generate reviewable SQL for the Study Data Tabulation Model (SDTM). The goal is to reduce repeated mapping and programming work **across studies and SDTM domains** while keeping clinical decisions in the hands of the study team.
+
+**Current scope.** The VEXIN-03 example builds one target domain, Demographics (DM). It demonstrates the workflow from metadata to a working database view. Multi-domain generation and comprehensive conformance checks are [planned](docs/roadmap.md).
 
 ## Project vision
 
-Melanie Logan created BaaS to explore a practical question. When a study already describes its source fields and SDTM defines the target variables, how much mapping and programming work can clinical teams avoid repeating?
+Study teams already describe the fields they collect. The SDTM Implementation Guide (SDTMIG) describes the variables they need to produce. How much of the work between those two descriptions can teams reuse?
 
-The VEXIN-03 example shows where automation helps and where clinical judgment matters. The framework can generate a direct assignment for `SEX`, while a programmer supplies the study-specific logic for `RACE`. Reviewers can inspect both the mapping and the resulting SQL.
+BaaS uses the metadata to propose mappings and write the repetitive parts of a dbt SQL model. Programmers review the proposals, supply study-specific joins and derivations, and inspect the generated SQL. For example, the same workflow could help a team build a subject-level domain and an event-level domain. Each would still need its own rules for what counts as one record and how to check it.
 
-## Project status
+## How it works
 
-| Capability | Status |
-| --- | --- |
-| ODM XML ingestion and SDTMIG JSON normalization | Implemented |
-| Metadata matching and mapping classification | Implemented |
-| SQL scaffolding and study-specific overrides | Implemented |
-| dbt execution in DuckDB | Demonstrated for Demographics (DM) in VEXIN-03 |
-| Multi-domain generation and broader conformance checks | Planned |
+```mermaid
+flowchart LR
+    ODM["Study metadata (ODM XML)"] --> Match["Normalize and match"]
+    IG["SDTMIG JSON"] --> Match
+    Match --> CSV["Candidate mappings"]
+    CSV --> Generate["Generate SQL"]
+    Rules["Study rules and SQL"] --> Generate
+    Generate --> Model["dbt model"]
+    Model --> Build["Build and test"]
+    Data["Study data"] --> Build
+    Build --> View["Domain view"]
+```
 
-The demo tests subject identifiers. Some variables, including `RFSTDTC` and `AGE`, remain null pending exposure and derivation work. See the [project roadmap](docs/roadmap.md) and [CI/CD roadmap](docs/ci_cd_roadmap.md).
+| Stage | What BaaS does | What the study team checks |
+| --- | --- | --- |
+| [Match](docs/matching_logic.md) | Compares CDISC ODM 2.0 item identifiers with bundled SDTMIG v3.4 definitions. | Do the identifiers encode meaningful targets? Are the source values compatible? |
+| [Generate](docs/scaffold_generation_logic.md) | Combines direct assignments, configured SQL and placeholders for unresolved fields. | Which joins or derivations need study-specific logic? |
+| [Build and review](docs/sample-output.md) | Runs the model in DuckDB through dbt. | Does each row represent the intended observation? Are required values present and correct? |
+
+See the [architecture](docs/architecture-overview.md) and [design principles](docs/design-principles.md) for the reasoning behind this division of work.
+
+## What the example demonstrates
+
+VEXIN-03 uses demographics and disposition records to build **one DM view**. A direct assignment supplies `SEX`, a custom derivation combines race checkboxes, and a join supplies planned treatment arms. The disposition records are inputs. The example does not generate a Disposition (DS) domain.
+
+Some fields, including `AGE` and `RFSTDTC`, remain null. The dbt tests check that subject identifiers are present and unique. See [known limitations](docs/limitations.md) and [CI coverage](docs/ci_cd_roadmap.md) before interpreting a passing build.
 
 ### Regulatory disclaimer
 
@@ -57,84 +76,19 @@ cd studies/VEXIN-03/dbt
 dbt build --select +dm
 ```
 
-**Expected result:** The build produces 40 DM rows for 40 subjects. Both `USUBJID` checks pass. Planned arms are populated for 35 randomized subjects, and five screen failures have `ARMNRS = SCREEN FAILURE`. See the [sample DM output](docs/sample-output.md) for two example rows and the query to reproduce them.
+**Expected result**
+
+The build produces 40 DM rows for 40 subjects. Both `USUBJID` checks pass. Planned arms are populated for 35 randomized subjects, and five screen failures have `ARMNRS = SCREEN FAILURE`. See the [sample DM output](docs/sample-output.md) for two example rows and the query to reproduce them.
 
 ### Run each step manually
 
-Use the same Python environment and dbt profile as the quick start. In place of the combined run above, start from the repository root and run these commands in order.
+The combined script proceeds without pausing. To review the mapping CSV before SQL generation, follow the [step-by-step study guide](odm-2-0/studies/VEXIN-03/dbt/README.md#run-each-step-manually).
 
-```bash
-cd odm-2-0
-export PYTHONPATH=.
-```
+## Explore the repository
 
-**1. Convert ODM XML to metadata JSON**
-
-```bash
-python3 -m adapters.odm_json.extractors.convert_odm_xml_to_json \
-  --study VEXIN-03 --env dev
-```
-
-**2. Normalize the bundled SDTMIG JSON**
-
-```bash
-python3 -m adapters.odm_json.extractors.normalize_sdtmig_json \
-  --study VEXIN-03 --env dev
-```
-
-**3. Match ODM items to SDTM variables**
-
-```bash
-python3 -m adapters.odm_json.matchers.match_odm_to_sdtm \
-  --study VEXIN-03 --env dev
-```
-
-This writes `studies/VEXIN-03/runs/metadata/odm_to_sdtm_mapping.csv`.
-
-**4. Generate the DM dbt model**
-
-```bash
-python3 -m adapters.odm_json.scaffolds.scaffold_sql \
-  --study VEXIN-03 --env dev --domain DM
-```
-
-This writes `studies/VEXIN-03/dbt/models/sdtm/dm.sql`.
-
-**5. Load the seeds, run DM, and test it**
-
-```bash
-cd studies/VEXIN-03/dbt
-dbt seed --select raw_dm raw_ds
-dbt run --select dm
-dbt test --select dm
-```
-
-## How it works
-
-```mermaid
-flowchart LR
-    ODM["Study ODM XML"] --> Match["Normalize and match metadata"]
-    SDTMIG["Bundled SDTMIG v3.4 JSON"] --> Match
-    Match --> CSV["Mapping CSV"]
-    CSV --> Generate["Generate dbt SQL"]
-    Overrides["Study SQL overrides"] --> Generate
-    Generate --> Build["Build with dbt"]
-    Data["Sample study data"] --> Build
-    Build --> DM["DM view in DuckDB"]
-```
-
-1. **Review the mapping.** The [mapping CSV](odm-2-0/studies/VEXIN-03/runs/metadata/odm_to_sdtm_mapping.csv) shows which fields map directly, which need derivations, and where mappings are missing. The matcher uses ODM item identifiers to infer the target and item names to identify raw columns. It also records candidates for supplemental qualifiers.
-2. **Supply study-specific SQL.** The generator uses the mapping to build the model and adds the study’s preprocessing and derivation SQL. For example, [DM preprocessing](odm-2-0/studies/VEXIN-03/overrides/custom/dm/prep/prep_input.sql) brings in planned arms from Randomized disposition records. Fields that still need logic can appear as null placeholders.
-3. **Build the model.** dbt runs the [generated DM SQL](odm-2-0/studies/VEXIN-03/dbt/models/sdtm/dm.sql) against the study data in DuckDB.
-
-## Where to look
-
-- [Design principles](docs/design-principles.md) explain which decisions stay with the study team.
-- [Known limitations](docs/limitations.md) cover mapping assumptions, incomplete derivations and domain selection.
-- [Study build guide](odm-2-0/studies/VEXIN-03/dbt/README.md) and [sample output](docs/sample-output.md) show how to check the results.
-- [Shared platform](odm-2-0/adapters/odm_json/) contains the metadata extractors, matcher, and SQL generator.
-- [VEXIN-03 study](odm-2-0/studies/VEXIN-03/) contains the sample inputs, configuration, SQL overrides, and dbt project.
-- [Architecture overview](docs/architecture-overview.md), [matching logic](docs/matching_logic.md), and [scaffold generation](docs/scaffold_generation_logic.md) explain the design in more detail.
+- [Shared adapter](odm-2-0/adapters/odm_json/) contains the metadata extractors, matcher and SQL generator.
+- [VEXIN-03 study](odm-2-0/studies/VEXIN-03/) contains the sample inputs, configuration, SQL overrides and dbt project.
+- [Roadmap](docs/roadmap.md) describes the work needed to support additional domains.
 
 ## Author and maintainer
 
