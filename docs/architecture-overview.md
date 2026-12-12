@@ -1,6 +1,16 @@
-# From study metadata to a DM view
+# From study metadata to an SDTM domain model
 
-BaaS uses two descriptions of the same study field. The ODM item identifies a source column and suggests a destination. The bundled SDTMIG v3.4 JSON describes the target. A programmer can inspect the proposed mapping before generating SQL.
+The shared adapter proposes mappings and generates SQL. Each study supplies the collected fields, rules for preparing records, and derivations. The mapping CSV connects these two parts and gives reviewers a place to examine proposed targets before generating a model.
+
+## What changes across domains
+
+A target domain determines what one output row means. In the current Demographics example, each subject has one row. A future adverse events model would need to preserve multiple events for the same subject. Reusing the DM uniqueness test there would reject legitimate records.
+
+The reusable steps are normalization, mapping review, SQL generation and execution. Each additional domain needs its own record definition, keys, transformations and tests. The [roadmap](roadmap.md) describes the remaining work.
+
+## Current implementation in VEXIN-03
+
+The demonstration reads study ODM XML and bundled SDTMIG JSON, then builds one DM view in DuckDB.
 
 ```mermaid
 flowchart TD
