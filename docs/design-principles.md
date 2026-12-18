@@ -2,7 +2,11 @@
 
 ## Reuse decisions captured in ODM
 
-Start with the study definition exported from the collection system. Ask which decisions a programmer can recover from the [ODM items](../README.md#why-odm) and which require clinical judgment. For example, a governed identifier can suggest a target variable, while an item name alone cannot tell a programmer how to combine multiple responses.
+Use the same ODM structure whether a study team writes the definition, generates it from a library or obtains it from another system. Ask which decisions a programmer can recover from the [ODM items](../README.md#why-odm) and which require clinical judgment. For example, a governed identifier can suggest a target variable, while an item name alone cannot tell a programmer how to combine multiple responses.
+
+## Keep metadata and observations separate
+
+A field definition can support early programming. The observations needed to populate the dataset may arrive later or through a different system. Confirm the connection between each item and the delivered source column before relying on the output.
 
 ## Make the source of each decision visible
 

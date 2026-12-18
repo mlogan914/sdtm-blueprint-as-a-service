@@ -4,6 +4,8 @@ The [quick start](../README.md#quick-start) builds a Demographics view for a sam
 
 ## Before accepting a mapping
 
+- **Schema validation.** The [sample configuration](../odm-2-0/studies/VEXIN-03/config/paths.yml) provides `odm_xsd` directly under the environment. The [extractor](../odm-2-0/adapters/odm_json/extractors/convert_odm_xml_to_json.py) looks under `schemas.odm_xsd`, so the demo skips the automatic schema check. The bundled XML passes a separate check against the bundled XSD. Schema validity alone cannot establish that the matcher can use each item.
+- **Input coverage.** The current workflow expects ODM 2.0 XML at entry. Review the selected study and metadata version, source column names and aliases before generation. No built-in CSV-to-ODM generator or complete BaaS profile validator is available yet.
 - **Identifiers.** The matcher relies on meaningful domain and variable positions in item identifiers. Check [the naming assumptions](matching_logic.md) and reconcile source items that might have been skipped or overwritten.
 - **Terminology.** Direct assignments pass values through. Review source and target codes, units and types separately.
 - **Qualifiers.** In the [sample mapping](../odm-2-0/studies/VEXIN-03/runs/metadata/odm_to_sdtm_mapping.csv), the RACEOTH alias for IDVARVAL overwrites IDVAR because the matcher tests for the shorter substring first. The source aliases specify USUBJID and RACEOTH respectively. Verify both against the ODM before using the mapping.
