@@ -4,9 +4,20 @@ BaaS uses the **CDISC Operational Data Model (ODM)** as a blueprint for generati
 
 ## Project vision
 
-When an electronic data capture system exports a study definition in ODM, it can describe forms, fields, permitted values and the relationships between them. Why ask programmers to reconstruct that information in a spreadsheet before they can use it?
+**BaaS depends on a consistent study definition. The team chooses how to produce it.** A study team can author ODM directly, generate it from a standards library or supply a compatible export. The workflow requires neither an electronic data capture (EDC) platform nor a metadata repository.
+
+The goal is to make ODM the common structure inside BaaS even when the user starts with another format. Today the pipeline reads ODM 2.0 XML. A future generator could prepare that XML from other structured inputs, so every study would use the same matching and SQL generation workflow.
 
 BaaS puts the ODM study definition to work. It pairs ODM items with target definitions from the SDTM Implementation Guide (SDTMIG), proposes mappings and generates the repetitive parts of a dbt SQL model. Programmers review those mappings and supply the clinical rules for joins and derivations.
+
+### What do I need today?
+
+| Input | Role in the demonstration |
+| --- | --- |
+| ODM 2.0 XML | Describes the source fields. Review the [input conventions](docs/architecture-overview.md#what-the-adapter-reads) before using a new definition. |
+| SDTMIG v3.4 JSON | Supplies the target definitions. The demo includes a local copy. |
+| Study configuration and SQL | Supply joins and derivations where a direct assignment is insufficient. |
+| Clinical records | Populate the model at execution time. The sample CSV files contain records and cannot replace the ODM definition in the current workflow. |
 
 ### Why ODM?
 

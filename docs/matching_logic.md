@@ -12,7 +12,7 @@ The study designer must control how item identifiers are assigned. For `IT.DM.SE
 | `IT.DM.RACE_WHITE` | A checkbox can contribute to `RACE` through a derivation alias. |
 | `IT.12345` | Fewer than three parts. The parser skips the item. |
 
-Check identifier conventions before using a new export. Extra suffixes do not distinguish keys. When two items produce the same key, the later one replaces the earlier entry. Opaque identifiers require a separate mapping strategy.
+Check identifier conventions before using a new study definition. Extra suffixes do not distinguish keys. When two items produce the same key, the later one replaces the earlier entry. Opaque identifiers require a separate mapping strategy.
 
 ## How rows are selected
 

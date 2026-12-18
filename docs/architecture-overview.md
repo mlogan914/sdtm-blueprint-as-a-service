@@ -1,10 +1,32 @@
 # From an ODM study definition to an SDTM domain model
 
-The CDISC Operational Data Model (ODM) gives the collection system and the transformation workflow a shared description of the study. BaaS reuses that description alongside the SDTMIG target definitions. The [project rationale](../README.md#why-odm) illustrates how a single ODM item can identify both a raw column and a candidate SDTM target.
+BaaS uses the CDISC Operational Data Model (ODM) as the common description of source metadata. The origin of the document is independent of the matching logic. The VEXIN-03 demonstration starts with a hand-authored file. BaaS pairs it with the SDTMIG target definitions. The [project rationale](../README.md#why-odm) illustrates how a single ODM item can identify both a raw column and a candidate SDTM target.
+
+## Where the workflow begins
+
+```mermaid
+flowchart TD
+    File["Compatible ODM supplied today"] --> ODM["ODM 2.0 XML"]
+    Source["Other structured inputs"] -.-> Future["Proposed ODM generator"]
+    Future -.-> ODM
+    ODM --> Extract["Extract selected metadata into JSON"]
+    Extract --> Match["Match and review"]
+    IG["SDTMIG definitions"] --> Match
+    Match --> SQL["Generate SQL"]
+    Rules["Configuration and derivations"] --> SQL
+    SQL --> Run["Build the domain view"]
+    Data["Source records"] --> Run
+```
+
+The dashed path is planned. A future adapter would prepare the same ODM input as a human author. Source records can stay in their original storage format until execution, provided the model can read them. A programmer can review a proposed mapping before records arrive and verify the physical columns when data becomes available.
 
 ## What the adapter reads
 
-The adapter converts ODM 2.0 XML to an internal JSON representation. The matcher uses the item identifier to infer a domain and variable, the item name to locate a source column, and selected aliases to classify mappings. These conventions depend on how the study was built. Check the [identifier assumptions](matching_logic.md#when-the-identifier-convention-works) before applying the matcher to a new export.
+The adapter converts ODM 2.0 XML to an internal JSON representation. The matcher uses the item identifier to infer a domain and variable, the item name to locate a source column, and selected aliases to classify mappings. These conventions depend on how the study was built. Check the [identifier assumptions](matching_logic.md#when-the-identifier-convention-works) before applying the matcher to a new document.
+
+The adapter selects the first study and its first metadata version. It extracts item definitions, item groups and codelists. The JSON is a working subset of the source document. Keep the original XML for review.
+
+An ODM implementation profile will specify the conventions BaaS relies on, including field identity, source column names and mapping annotations. The current prototype relies on [assumptions that it does not fully check](limitations.md#before-accepting-a-mapping).
 
 The mapping CSV lets reviewers compare the proposed targets with the source items. A codelist in ODM can help a reviewer assess whether values need recoding. The demo does not automatically reconcile every source codelist with SDTM terminology.
 
